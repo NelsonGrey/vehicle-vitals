@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../services/ad_consent_service.dart';
 import '../services/premium_service.dart';
 import '../theme/design_tokens.dart';
+import '../utils/app_log.dart';
 
 const bool _screenshotMode = bool.fromEnvironment('VV_SCREENSHOT_MODE');
 
@@ -72,13 +73,13 @@ class _AdBannerState extends State<AdBanner> {
       size: widget.adSize,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          debugPrint('$ad loaded.');
+          AppLog.d('$ad loaded.');
           setState(() {
             _isLoaded = true;
           });
         },
         onAdFailedToLoad: (ad, err) {
-          debugPrint('BannerAd failed to load: $err');
+          AppLog.d('BannerAd failed to load: $err');
           ad.dispose();
           setState(() {
             _showPlaceholder = true;
@@ -181,13 +182,13 @@ class InterstitialAdHelper {
       request: AdConsentService.buildAdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (InterstitialAd ad) {
-          debugPrint('$ad loaded');
+          AppLog.d('$ad loaded');
           _interstitialAd = ad;
           _isLoaded = true;
           _setFullScreenContentCallback();
         },
         onAdFailedToLoad: (LoadAdError error) {
-          debugPrint('InterstitialAd failed to load: $error.');
+          AppLog.d('InterstitialAd failed to load: $error.');
           _interstitialAd = null;
           _isLoaded = false;
         },
@@ -198,14 +199,14 @@ class InterstitialAdHelper {
   static void _setFullScreenContentCallback() {
     _interstitialAd?.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (dynamic ad) =>
-          debugPrint('$ad onAdShowedFullScreenContent.'),
+          AppLog.d('$ad onAdShowedFullScreenContent.'),
       onAdDismissedFullScreenContent: (dynamic ad) {
-        debugPrint('$ad onAdDismissedFullScreenContent.');
+        AppLog.d('$ad onAdDismissedFullScreenContent.');
         ad.dispose();
         loadAd(); // Load the next ad
       },
       onAdFailedToShowFullScreenContent: (dynamic ad, AdError error) {
-        debugPrint('$ad onAdFailedToShowFullScreenContent: $error');
+        AppLog.d('$ad onAdFailedToShowFullScreenContent: $error');
         ad.dispose();
         loadAd(); // Load the next ad
       },
@@ -220,7 +221,7 @@ class InterstitialAdHelper {
       _interstitialAd!.show();
       _isLoaded = false;
     } else {
-      debugPrint('Interstitial ad not ready');
+      AppLog.d('Interstitial ad not ready');
       loadAd(); // Try to load if not already loaded
     }
   }
@@ -255,13 +256,13 @@ class RewardedAdHelper {
       request: AdConsentService.buildAdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (RewardedAd ad) {
-          debugPrint('$ad loaded.');
+          AppLog.d('$ad loaded.');
           _rewardedAd = ad;
           _isLoaded = true;
           _setFullScreenContentCallback();
         },
         onAdFailedToLoad: (LoadAdError error) {
-          debugPrint('RewardedAd failed to load: $error');
+          AppLog.d('RewardedAd failed to load: $error');
           _rewardedAd = null;
           _isLoaded = false;
         },
@@ -272,14 +273,14 @@ class RewardedAdHelper {
   static void _setFullScreenContentCallback() {
     _rewardedAd?.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (dynamic ad) =>
-          debugPrint('$ad onAdShowedFullScreenContent.'),
+          AppLog.d('$ad onAdShowedFullScreenContent.'),
       onAdDismissedFullScreenContent: (dynamic ad) {
-        debugPrint('$ad onAdDismissedFullScreenContent.');
+        AppLog.d('$ad onAdDismissedFullScreenContent.');
         ad.dispose();
         loadAd(); // Load the next ad
       },
       onAdFailedToShowFullScreenContent: (dynamic ad, AdError error) {
-        debugPrint('$ad onAdFailedToShowFullScreenContent: $error');
+        AppLog.d('$ad onAdFailedToShowFullScreenContent: $error');
         ad.dispose();
         loadAd(); // Load the next ad
       },
@@ -293,7 +294,7 @@ class RewardedAdHelper {
       await _rewardedAd!.show(onUserEarnedReward: onUserEarnedReward);
       _isLoaded = false;
     } else {
-      debugPrint('Rewarded ad not ready');
+      AppLog.d('Rewarded ad not ready');
       loadAd(); // Try to load if not already loaded
     }
   }

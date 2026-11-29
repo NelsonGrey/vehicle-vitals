@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/app_log.dart';
 
 // Firestore caches data locally for offline viewing by default, regardless
 // of this toggle -- that's not something this class controls or needs to.
@@ -33,9 +34,9 @@ class OfflineService extends ChangeNotifier {
         },
       );
 
-      debugPrint('Offline support initialized');
+      AppLog.d('Offline support initialized');
     } catch (e) {
-      debugPrint('Failed to initialize offline support: $e');
+      AppLog.e('Failed to initialize offline support', e);
     }
   }
 
@@ -61,7 +62,7 @@ class OfflineService extends ChangeNotifier {
         await FirebaseFirestore.instance.enableNetwork();
       }
     } catch (e) {
-      debugPrint('Failed to apply Firestore network state: $e');
+      AppLog.e('Failed to apply Firestore network state', e);
     }
   }
 

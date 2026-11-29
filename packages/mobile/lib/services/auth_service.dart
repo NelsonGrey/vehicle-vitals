@@ -8,6 +8,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart' as apple;
 
 import '../firebase_options.dart';
 import '../utils/user_facing_error.dart';
+import '../utils/app_log.dart';
 
 // The OAuth "Web client" ID Firebase auto-generates per project, required as
 // `serverClientId` so the ID token google_sign_in returns on Android/iOS has
@@ -95,7 +96,7 @@ class AuthService extends ChangeNotifier {
 
   Future<void> _signInForScreenshots() async {
     if (_screenshotEmail.isEmpty || _screenshotPassword.isEmpty) {
-      debugPrint(
+      AppLog.d(
         'Screenshot mode enabled without demo credentials; using local demo user.',
       );
       _currentUser = User(
@@ -113,7 +114,7 @@ class AuthService extends ChangeNotifier {
     try {
       await signInWithEmailAndPassword(_screenshotEmail, _screenshotPassword);
     } catch (e) {
-      debugPrint('Screenshot auto sign-in failed: $e');
+      AppLog.e('Screenshot auto sign-in failed', e);
       _currentUser = User(
         uid: 'screenshot-demo-user',
         email: _screenshotEmail,
@@ -603,12 +604,12 @@ class AuthService extends ChangeNotifier {
 
       return result.data as Map<String, dynamic>;
     } on FirebaseFunctionsException catch (e) {
-      debugPrint('Firebase Functions error: ${e.code} - ${e.message}');
+      AppLog.d('Firebase Functions error: ${e.code} - ${e.message}');
       throw Exception(
         'Failed to consolidate accounts: ${e.message ?? "Unknown error"}',
       );
     } catch (e) {
-      debugPrint('Account consolidation error: $e');
+      AppLog.e('Account consolidation error', e);
       throw Exception('Failed to consolidate accounts: ${e.toString()}');
     }
   }

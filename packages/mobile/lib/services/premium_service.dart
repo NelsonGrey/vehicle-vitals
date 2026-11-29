@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'entitlements_service.dart';
 import 'feature_flags_service.dart';
+import '../utils/app_log.dart';
 
 class ProductDetails {
   final String id;
@@ -235,7 +236,7 @@ class PremiumService extends ChangeNotifier {
         features: features,
       );
     } catch (error) {
-      debugPrint('Entitlement resolution failed: $error');
+      AppLog.e('Entitlement resolution failed', error);
       // Keep mobile functional when entitlement callables are unavailable —
       // do nothing further. _subscriptionTier/_vehicleLimit/_featureEntitlements
       // already hold the last-known-good values (loaded from SharedPreferences
@@ -267,7 +268,7 @@ class PremiumService extends ChangeNotifier {
 
     final available = await iap.InAppPurchase.instance.isAvailable();
     if (!available) {
-      debugPrint('In-app purchase not available');
+      AppLog.d('In-app purchase not available');
       return;
     }
 
@@ -276,7 +277,7 @@ class PremiumService extends ChangeNotifier {
     );
 
     if (response.notFoundIDs.isNotEmpty) {
-      debugPrint(
+      AppLog.d(
         'IAP products not found in App Store Connect: ${response.notFoundIDs}',
       );
     }
@@ -298,7 +299,7 @@ class PremiumService extends ChangeNotifier {
     _purchaseSubscription = iap.InAppPurchase.instance.purchaseStream.listen(
       _listenToPurchaseUpdated,
       onError: (error) {
-        debugPrint('Purchase stream error: $error');
+        AppLog.e('Purchase stream error', error);
         _isLoading = false;
         notifyListeners();
       },
@@ -326,7 +327,7 @@ class PremiumService extends ChangeNotifier {
       var canComplete = true;
 
       if (purchaseDetails.status == iap.PurchaseStatus.error) {
-        debugPrint('Purchase error: ${purchaseDetails.error}');
+        AppLog.d('Purchase error: ${purchaseDetails.error}');
         _isLoading = false;
         notifyListeners();
       } else if (purchaseDetails.status == iap.PurchaseStatus.purchased ||
@@ -346,7 +347,7 @@ class PremiumService extends ChangeNotifier {
           canComplete = false;
           _isLoading = false;
           notifyListeners();
-          debugPrint(
+          AppLog.d(
             'Purchase has no verification data yet, will retry: '
             '${purchaseDetails.productID}',
           );
@@ -360,7 +361,7 @@ class PremiumService extends ChangeNotifier {
             } else {
               _isLoading = false;
               notifyListeners();
-              debugPrint('Purchase verification failed: not entitled');
+              AppLog.d('Purchase verification failed: not entitled');
             }
           } catch (error) {
             // Transient failure (network, function error/timeout) -- leave
@@ -368,7 +369,7 @@ class PremiumService extends ChangeNotifier {
             canComplete = false;
             _isLoading = false;
             notifyListeners();
-            debugPrint('Purchase verification failed, will retry: $error');
+            AppLog.e('Purchase verification failed, will retry', error);
           }
         }
       }
@@ -416,7 +417,7 @@ class PremiumService extends ChangeNotifier {
       data = Map<String, dynamic>.from(response.data as Map? ?? {});
     } on FirebaseFunctionsException catch (error) {
       if (_definitiveRejectionCodes.contains(error.code)) {
-        debugPrint('Purchase definitively rejected: ${error.code}');
+        AppLog.d('Purchase definitively rejected: ${error.code}');
         return false;
       }
       rethrow;
@@ -465,9 +466,9 @@ class PremiumService extends ChangeNotifier {
 
       await _refreshEntitlementsFromBackend();
     } on FirebaseFunctionsException catch (error) {
-      debugPrint('Entitlement refresh function error: ${error.message}');
+      AppLog.d('Entitlement refresh function error: ${error.message}');
     } catch (error) {
-      debugPrint('Entitlement refresh failed: $error');
+      AppLog.e('Entitlement refresh failed', error);
     }
   }
 

@@ -252,7 +252,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          npm ci --legacy-peer-deps || npm ci --force
+          npm ci
 
       - name: Lint (web + shared + firebase-utils)
         run: npm run lint --workspaces --if-present
@@ -752,12 +752,12 @@ jobs:
         run: npm install -g firebase-tools
 
       - name: Install Dependencies
-        run: npm ci --legacy-peer-deps 2>/dev/null || npm ci --force
+        run: npm ci
 
       - name: Build Shared Packages
         run: |
-          npm run build --workspace=@vehicle-vitals/shared 2>/dev/null || echo "✓ @vehicle-vitals/shared (skip)"
-          npm run build --workspace=@shared/firebase-utils 2>/dev/null || echo "✓ @shared/firebase-utils (skip)"
+          npm run build --workspace=@vehicle-vitals/shared
+          npm run build --workspace=@shared/firebase-utils
 
       - name: Prepare Web Firebase Environment
         env:
@@ -1082,7 +1082,7 @@ jobs:
         run: npm install -g firebase-tools
 
       - name: Install Dependencies
-        run: npm ci --legacy-peer-deps 2>/dev/null || npm ci --force
+        run: npm ci
 
       # packages/functions is a separate private repo, deliberately NOT a root
       # npm workspace (see _workspaces_note in package.json) so a lockfile
@@ -1094,8 +1094,8 @@ jobs:
 
       - name: Build Shared Packages
         run: |
-          npm run build --workspace=@vehicle-vitals/shared 2>/dev/null || echo "✓ @vehicle-vitals/shared (skip)"
-          npm run build --workspace=@shared/firebase-utils 2>/dev/null || echo "✓ @shared/firebase-utils (skip)"
+          npm run build --workspace=@vehicle-vitals/shared
+          npm run build --workspace=@shared/firebase-utils
 
       - name: Download Web Build Artifact
         uses: actions/download-artifact@v8

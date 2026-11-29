@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import '../utils/app_log.dart';
 
 const bool _screenshotMode = bool.fromEnvironment('VV_SCREENSHOT_MODE');
 
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  debugPrint('Handling background message: ${message.messageId}');
+  AppLog.d('Handling background message: ${message.messageId}');
 }
 
 class NotificationService extends ChangeNotifier {
@@ -42,7 +43,7 @@ class NotificationService extends ChangeNotifier {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
         final apnsToken = await _firebaseMessaging.getAPNSToken();
         if (apnsToken == null) {
-          debugPrint(
+          AppLog.d(
             'APNS token not available yet; deferring FCM token fetch until refresh.',
           );
         } else {
@@ -56,7 +57,7 @@ class NotificationService extends ChangeNotifier {
       notifyListeners();
       await _persistToken();
     } catch (e) {
-      debugPrint('Error initializing notifications: $e');
+      AppLog.e('Error initializing notifications', e);
     }
   }
 
@@ -82,7 +83,7 @@ class NotificationService extends ChangeNotifier {
         'fcmToken': token,
       }, SetOptions(merge: true));
     } catch (e) {
-      debugPrint('Failed to persist FCM token: $e');
+      AppLog.e('Failed to persist FCM token', e);
     }
   }
 

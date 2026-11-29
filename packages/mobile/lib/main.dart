@@ -54,6 +54,7 @@ import 'services/palette_service.dart';
 import 'services/premium_service.dart';
 import 'theme/app_theme.dart';
 import 'theme/design_tokens.dart';
+import 'utils/app_log.dart';
 
 const bool _screenshotMode = bool.fromEnvironment('VV_SCREENSHOT_MODE');
 
@@ -63,7 +64,7 @@ void main() async {
   // Initialize logging
   Logger.root.level = Level.ALL;
   Logger.root.onRecord.listen((record) {
-    debugPrint(
+    AppLog.d(
       '${record.level.name}: ${record.time}: ${record.loggerName}: ${record.message}',
     );
   });
@@ -74,7 +75,7 @@ void main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     final activeOptions = Firebase.app().options;
-    debugPrint(
+    AppLog.d(
       'Firebase initialized: env=${DefaultFirebaseOptions.currentEnvironmentLabel}, '
       'project=${activeOptions.projectId}, appId=${activeOptions.appId}',
     );
@@ -119,7 +120,7 @@ void main() async {
       );
     };
   } catch (e) {
-    debugPrint('Firebase initialization failed: $e');
+    AppLog.e('Firebase initialization failed', e);
     rethrow;
   }
 

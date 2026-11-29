@@ -10,6 +10,7 @@ import '../services/firestore_service.dart';
 import '../theme/design_tokens.dart';
 import '../utils/number_format.dart';
 import '../utils/user_facing_error.dart';
+import '../utils/app_log.dart';
 
 class TimelineDashboardScreen extends StatefulWidget {
   const TimelineDashboardScreen({super.key});
@@ -56,7 +57,7 @@ class _TimelineDashboardScreenState extends State<TimelineDashboardScreen> {
         } catch (e) {
           // Don't let one vehicle's bad data blank out every other
           // vehicle's already-loaded history.
-          debugPrint('Failed to load maintenance for ${vehicle.vin}: $e');
+          AppLog.e('Failed to load maintenance for ${vehicle.vin}', e);
         }
       }
 

@@ -18,6 +18,7 @@ import '../theme/tailwind_utilities.dart';
 import '../utils/number_format.dart';
 import '../utils/user_facing_error.dart';
 import 'maintenance_list_screen.dart';
+import '../utils/app_log.dart';
 
 class UpcomingTasksScreen extends StatefulWidget {
   const UpcomingTasksScreen({super.key});
@@ -140,7 +141,7 @@ class _UpcomingTasksScreenState extends State<UpcomingTasksScreen> {
         } catch (e) {
           // Don't let one vehicle's bad data blank out every other
           // vehicle's already-loaded reminders.
-          debugPrint('Failed to load reminders for ${vehicle.vin}: $e');
+          AppLog.e('Failed to load reminders for ${vehicle.vin}', e);
         }
 
         final upcoming = (plan?.items ?? const <MaintenancePlanItem>[]).map((

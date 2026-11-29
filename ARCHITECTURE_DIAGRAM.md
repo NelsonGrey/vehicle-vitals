@@ -113,7 +113,6 @@ vehicle-vitals/
 │   │   │   └── production/
 │   │   └── pubspec.yaml
 │   │
-│   ├── firebase-utils/            # Firebase utilities package
 │   │   ├── src/
 │   │   │   ├── client.ts          # FirebaseClient with helpers
 │   │   │   └── index.ts           # Exports

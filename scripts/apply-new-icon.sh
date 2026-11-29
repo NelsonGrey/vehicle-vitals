@@ -165,13 +165,6 @@ else
   echo "Skipping favicon.ico generation (ImageMagick not available)"
 fi
 
-echo "Generating Flutter web PWA icons..."
-resize_copy 192 "$ROOT/packages/mobile/web/icons/Icon-192.png"
-resize_copy 512 "$ROOT/packages/mobile/web/icons/Icon-512.png"
-resize_copy 192 "$ROOT/packages/mobile/web/icons/Icon-maskable-192.png"
-resize_copy 512 "$ROOT/packages/mobile/web/icons/Icon-maskable-512.png"
-resize_copy 32 "$ROOT/packages/mobile/web/favicon.png"
-
 echo "Generating Android mipmap launcher icons..."
 resize_copy 48 "$ROOT/packages/mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png"
 resize_copy 72 "$ROOT/packages/mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png"

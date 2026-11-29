@@ -138,82 +138,9 @@ export function EditVehicle() {
 
 ---
 
-## Quick Start: Quota System
+## Quota System
 
-### Check Quota Before Action
-
-```typescript
-import { getQuotaUsage, shouldPromptUpgrade } from '@/shared/quotaService';
-import { useUpgradePrompt } from '@/shared/useMonetization';
-import { useAuth } from '@/shared/AuthContext';
-
-export function ReceiptUploadButton() {
-  const { user } = useAuth();
-  const { tier } = useSubscription();
-  const { openUpgradeModal } = useUpgradePrompt();
-  const [quotaUsage, setQuotaUsage] = useState(null);
-
-  const handleUpload = async () => {
-    const usage = await getQuotaUsage(
-      user!.uid,
-      'receiptsUpload',
-      tier
-    );
-
-    if (usage.remainingInCycle <= 0) {
-      alert(`Receipt quota exceeded. Resets ${usage.resetDate.toLocaleDateString()}`);
-      if (shouldPromptUpgrade(usage, tier)) {
-        openUpgradeModal('pro', 'receipt_quota_exceeded');
-      }
-      return;
-    }
-
-    // Proceed with upload
-  };
-
-  return <button onClick={handleUpload}>Upload Receipt</button>;
-}
-```
-
-### Display Quota Usage
-
-```typescript
-import { getQuotaUsage, getQuotaWarningLevel, getQuotaMessage } from '@/shared/quotaService';
-
-export function QuotaIndicator() {
-  const { user } = useAuth();
-  const { tier } = useSubscription();
-  const [usage, setUsage] = useState(null);
-
-  useEffect(() => {
-    if (user && tier !== 'free') {
-      getQuotaUsage(user.uid, 'aiAnalysis', tier).then(setUsage);
-    }
-  }, [user, tier]);
-
-  if (!usage) return null;
-
-  const level = getQuotaWarningLevel(usage);
-  const colors = {
-    ok: 'bg-green-100',
-    warning: 'bg-yellow-100',
-    critical: 'bg-orange-100',
-    exceeded: 'bg-red-100',
-  };
-
-  return (
-    <div className={`p-2 rounded ${colors[level]}`}>
-      <p>{getQuotaMessage(usage)}</p>
-      <div className="w-full bg-gray-300 rounded-full h-2">
-        <div
-          className="bg-blue-500 h-2 rounded-full"
-          style={{ width: `${usage.percentageUsed}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-```
+Quotas are enforced server-side (Cloud Functions). The former client-side `quotaService` helper was never wired into the app and has been removed.
 
 ---
 
@@ -373,14 +300,6 @@ console.log(shouldShowAd('header', 'free')); // Should be true
 console.log(shouldShowAd('header', 'premium')); // Should be false
 ```
 
-### "Quota not incrementing"
-
-⚠️ **Quotas only increment from backend/Cloud Functions**. Client can read, but not write to quota documents. If quota isn't incrementing:
-
-1. Check Cloud Function is calling `incrementQuotaUsage()`
-2. Verify user has quota document for current month
-3. Check Firestore security rules allow backend writes
-
 ---
 
 ## Performance Tips
@@ -398,19 +317,6 @@ console.log(shouldShowAd('header', 'premium')); // Should be false
    <Suspense fallback={null}>
      <AdPlacement placement="sidebar" />
    </Suspense>
-   ```
-
-3. **Cache Quota Locally**:
-
-   ```typescript
-   import { quotaCache } from '@/shared/quotaService';
-
-   // Quota cached for 5 minutes
-   let usage = quotaCache.get(userId, 'aiAnalysis');
-   if (!usage) {
-     usage = await getQuotaUsage(userId, 'aiAnalysis', tier);
-     quotaCache.set(userId, 'aiAnalysis', usage);
-   }
    ```
 
 ---

@@ -41,7 +41,6 @@ Navigate to `packages/mobile/android/app/src/main/res/mipmap-*/` directories.
 
 ### Web Icons
 
-- **Flutter Web**: `packages/mobile/web/icons/`
 - **React Web**: `packages/web/public/`
 
 ## Icon Design Guidelines

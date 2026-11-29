@@ -176,7 +176,6 @@ re-run before a release cut.
 | Web lint             | `npm --workspace=@vehicle-vitals/web run lint` (re-verified July 9)                                | Pass, 19 warnings                                              | Local blocker cleared; React hook/compiler warnings are intentionally non-blocking for this cut. |
 | Web production build | `npm run build:web`                                                                               | Pass with chunk/dynamic-import warnings (June 15/17 baseline)  | Deployable artifact builds; warnings need performance disposition before public launch.         |
 | Shared package       | `npm --workspace=@vehicle-vitals/shared run check`; `cd packages/shared && npx vitest run tests`  | Pass, 25 tests (June 15/17 baseline, not re-run this session)  | Good baseline.                                                                                  |
-| Firebase utils       | `npm --workspace=@shared/firebase-utils run build`                                                | Pass (June 15/17 baseline, not re-run this session)            | Good baseline.                                                                                  |
 | Functions            | `npm --workspace=functions run build`; `npm --workspace=functions test`                           | Pass, 70 tests run, 67 pass, 3 skipped (June 15/17 baseline, not re-run this session) | Good backend baseline; Functions source did change this session (email provider migration) — recommend re-running before release cut. |
 | Functions lint       | `npm --workspace=functions run lint`                                                              | Pass with 4 warnings (June 15/17 baseline)                     | Non-blocking cleanup.                                                                           |
 | Mobile tests         | `cd packages/mobile && flutter test`                                                              | Pass, 17 tests (June 15/17 baseline, not re-run this session)  | Good baseline.                                                                                  |
@@ -308,7 +307,6 @@ Run from repository root unless noted.
 ```bash
 npm ci
 npm --workspace=@vehicle-vitals/shared run build
-npm --workspace=@shared/firebase-utils run build
 npm --workspace=functions run build
 npm --workspace=functions run lint
 npm --workspace=@vehicle-vitals/web run test:unit
@@ -340,7 +338,6 @@ Evidence (June 17, 2026):
 | Command                                                     | Result                                               |
 | ----------------------------------------------------------- | ---------------------------------------------------- |
 | `shared build`                                              | Pass                                                 |
-| `firebase-utils build`                                      | Pass                                                 |
 | `functions build`                                           | Pass                                                 |
 | `functions lint`                                            | Pass (0 errors, 4 warnings — same baseline as June 15) |
 | `functions test`                                            | Pass (70 run, 67 pass, 3 skipped)                    |

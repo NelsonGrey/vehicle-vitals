@@ -118,7 +118,6 @@ packages/
 └── mobile/      # Flutter iOS app (Android on hold)
 ```
 
-Supporting packages: `packages/firebase-utils` (admin SDK helpers).
 
 **Firebase Cloud Functions** (reminders, VIN, calendar, billing, entitlements,
 providers) live in a separate private repo,

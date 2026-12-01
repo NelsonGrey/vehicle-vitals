@@ -254,7 +254,7 @@ jobs:
         run: |
           npm ci
 
-      - name: Lint (web + shared + firebase-utils)
+      - name: Lint (web + shared)
         run: npm run lint --workspaces --if-present
 
       - name: Run Web Unit Tests
@@ -757,7 +757,6 @@ jobs:
       - name: Build Shared Packages
         run: |
           npm run build --workspace=@vehicle-vitals/shared
-          npm run build --workspace=@shared/firebase-utils
 
       - name: Prepare Web Firebase Environment
         env:
@@ -1095,7 +1094,6 @@ jobs:
       - name: Build Shared Packages
         run: |
           npm run build --workspace=@vehicle-vitals/shared
-          npm run build --workspace=@shared/firebase-utils
 
       - name: Download Web Build Artifact
         uses: actions/download-artifact@v8

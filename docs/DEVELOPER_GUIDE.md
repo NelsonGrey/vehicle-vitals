@@ -240,7 +240,6 @@ vehicle-vitals/
 │   ├── mobile/                 # Flutter mobile application
 │   ├── shared/                 # Shared utilities (types, Firebase config)
 │   ├── functions/              # Firebase Cloud Functions
-│   └── firebase-utils/         # Firebase utility library
 ├── docs/                       # Project documentation
 ├── scripts/                    # Build and utility scripts
 ├── firebase.json               # Firebase project configuration

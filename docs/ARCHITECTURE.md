@@ -423,8 +423,7 @@ packages/mobile/
 │   │
 │   ├── models/                     # Data models
 │   │   ├── vehicle.dart           # Vehicle entity
-│   │   ├── maintenance.dart       # Maintenance record entity
-│   │   └── maintenance_schedule.dart
+│   │   └── maintenance.dart       # Maintenance record entity
 │   │
 │   ├── services/                   # Business logic layer
 │   │   ├── auth_service.dart      # Firebase Auth wrapper
@@ -1368,8 +1367,8 @@ try {
 
 ### Component Refactoring
 - Extracted sub-components from large files to improve maintainability:
-  - **Web**: `VehicleListItem`, `VehicleDetails`, `VehicleAlerts`
-  - **Mobile**: `VehicleThumbnail`, `MaintenanceUrgencyChip`
+  - **Web**: `VehicleListItem`, `VehicleDetails`
+  - **Mobile**: `MaintenanceUrgencyChip`
 - Reduced component complexity and improved code reusability
 
 ### Firebase Query Optimization

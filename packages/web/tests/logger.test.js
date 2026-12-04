@@ -176,6 +176,19 @@ describe('Logger', () => {
       });
     });
 
+    it('does not turn navigation logs into extra page_view hits', () => {
+      logger.info('Page view: /pricing', {
+        category: 'navigation',
+        data: { path: '/pricing' },
+      });
+      logger.info('Page exit: /pricing', { category: 'navigation' });
+
+      const pageViews = window.gtag.mock.calls.filter(
+        call => call[0] === 'event' && call[1] === 'page_view'
+      );
+      expect(pageViews).toHaveLength(0);
+    });
+
     it('should track timing', () => {
       analytics.trackTiming('api_call', 1500, 'api');
 

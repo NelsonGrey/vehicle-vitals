@@ -17,7 +17,9 @@ gh secret set VITE_FIREBASE_PROJECT_ID_PRODUCTION --body 'vehicle-vitals-prod'
 gh secret set VITE_FIREBASE_STORAGE_BUCKET_PRODUCTION --body 'vehicle-vitals-prod.appspot.com'
 gh secret set VITE_FIREBASE_MESSAGING_SENDER_ID_PRODUCTION --body '489413148337'
 gh secret set VITE_FIREBASE_APP_ID_PRODUCTION --body '1:489413148337:web:9b4e97350073a22968ac90'
-gh secret set VITE_FIREBASE_MEASUREMENT_ID_PRODUCTION --body 'G-32PCGDSNT9'
+# Retired measurement ID. Not in the Vehicle-Vitals GA account. Do not send hits here.
+# Web collection uses VITE_GA_MEASUREMENT_ID (default G-EDTWJ77TQ8) instead.
+# gh secret set VITE_FIREBASE_MEASUREMENT_ID_PRODUCTION --body 'G-32PCGDSNT9'
 ```
 
 ### Environment & Feature Flags
@@ -30,8 +32,10 @@ gh secret set VITE_SHOW_COMING_SOON_PRODUCTION --body 'true'
 ### Analytics & Monitoring
 
 ```bash
-gh secret set VITE_ANALYTICS_ID_PRODUCTION --body 'G-32PCGDSNT9'
-gh secret set VITE_GTM_ID_PRODUCTION --body 'G-32PCGDSNT9'  # Supports GTM-XXXXXXX or G-XXXXXXXXXX
+# Optional. The production workflow uses G-EDTWJ77TQ8 when this secret is unset.
+# Do not set it to G-32PCGDSNT9; that value fails the production build.
+gh secret set VITE_GA_MEASUREMENT_ID_PRODUCTION --body 'G-EDTWJ77TQ8'
+gh secret set VITE_GTM_ID_PRODUCTION --body 'GTM-5GHJHB5J'
 gh secret set VITE_SENTRY_DSN_PRODUCTION --body ''  # Set to actual Sentry DSN if using
 ```
 

@@ -2,9 +2,9 @@
 // Performance Monitoring is loaded after idle so it is not in the marketing
 // critical path. Nothing in this module reads traces synchronously.
 
-// GA4 events go through GTM/gtag only (see firebaseConfig.ts) — never
-// through the Firebase Analytics SDK, which would independently
-// config/auto-pageview the same GA4 property a second time.
+// GA4 events go through window.gtag(). index.html owns gtag('config') for
+// VITE_GA_MEASUREMENT_ID. Do not also initialize the Firebase Analytics SDK,
+// which would config and auto-pageview that property a second time.
 function gtagEvent(eventName, params) {
   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
     window.gtag('event', eventName, params);
@@ -186,8 +186,13 @@ class Logger {
 
   logToAnalytics(entry) {
     try {
-      // Convert log entry to analytics event
+      // Convert log entry to analytics event. Navigation logs are not a
+      // page_view: AppAnalytics sends that once per route. Mapping enter
+      // and exit logs to page_view counted the same view two extra times.
       const eventName = this.getAnalyticsEventName(entry);
+      if (!eventName) {
+        return;
+      }
       const parameters = this.getAnalyticsParameters(entry);
 
       gtagEvent(eventName, parameters);
@@ -203,7 +208,7 @@ class Logger {
         case 'user_action':
           return 'user_engagement';
         case 'navigation':
-          return 'page_view';
+          return null;
         case 'error':
           return 'exception';
         case 'performance':

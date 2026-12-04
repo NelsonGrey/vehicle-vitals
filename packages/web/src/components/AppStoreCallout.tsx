@@ -1,12 +1,23 @@
-const appStoreUrl = String(import.meta.env.VITE_IOS_APP_STORE_URL || '').trim();
+interface AppStoreCalloutProps {
+  /** GA4 placement label for the app_store_click event. */
+  placement?: string;
+  /** Overrides VITE_IOS_APP_STORE_URL. Tests pass a listing URL directly. */
+  href?: string;
+}
 
-export default function AppStoreCallout() {
+export default function AppStoreCallout({
+  placement = 'getting_started',
+  href = String(import.meta.env.VITE_IOS_APP_STORE_URL || '').trim(),
+}: AppStoreCalloutProps) {
+  const appStoreUrl = href.trim();
+
   if (appStoreUrl) {
     return (
       <a
         href={appStoreUrl}
         target="_blank"
         rel="noopener noreferrer"
+        data-vv-placement={placement}
         className="inline-flex rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900"
       >
         View Vehicle-Vitals on the App Store

@@ -29,6 +29,30 @@
         wait_for_update: 500
       });
     </script>
+    <!--
+      GA4 direct tag for Vehicle-Vitals property 567375846.
+      Container GTM-5GHJHB5J does not configure GA4, so this page loads
+      gtag.js when VITE_GA_MEASUREMENT_ID is a real measurement ID.
+      Consent defaults above must stay first. Do not also add a GA4
+      Configuration tag for this same ID in that GTM container, or hits
+      will be counted twice. send_page_view is false because the app sends
+      one page_view per route. G-32PCGDSNT9 is not in this GA account and
+      must never be configured.
+    -->
+    <script>
+      (function () {
+        var id = '%VITE_GA_MEASUREMENT_ID%';
+        if (!/^G-[A-Z0-9]+$/.test(id) || id === 'G-32PCGDSNT9') return;
+        var script = document.createElement('script');
+        script.async = true;
+        script.src =
+          'https://www.googletagmanager.com/gtag/js?id=' +
+          encodeURIComponent(id);
+        document.head.appendChild(script);
+        gtag('js', new Date());
+        gtag('config', id, { send_page_view: false });
+      })();
+    </script>
     <!-- Google Tag Manager — only loads when VITE_GTM_ID is set at build time -->
     <script>
       (function(w,d,s,l,i){

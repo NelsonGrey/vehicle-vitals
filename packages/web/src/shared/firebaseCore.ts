@@ -12,6 +12,7 @@ import {
   type Auth,
 } from 'firebase/auth';
 import { resolveAppEnvironment } from './environment';
+import { withoutRetiredMeasurementId } from './ga4';
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -50,7 +51,9 @@ const productionFirebaseFallback: FirebaseConfig = {
   storageBucket: 'vehicle-vitals-prod.appspot.com',
   messagingSenderId: '489413148337',
   appId: '1:489413148337:web:9b4e97350073a22968ac90',
-  measurementId: 'G-32PCGDSNT9',
+  // No GA4 destination. The old measurement ID G-32PCGDSNT9 is not in the
+  // Vehicle-Vitals Analytics account. Collection uses VITE_GA_MEASUREMENT_ID.
+  measurementId: '',
 };
 
 const firebaseFallbacksByEnvironment: Record<string, FirebaseConfig> = {
@@ -147,6 +150,11 @@ const applyDevelopmentFirebaseFallback = (): void => {
 
   const recoveredFields: string[] = [];
   for (const [name, fallbackValue] of Object.entries(fallback)) {
+    // An empty fallback is intentional (production has no Firebase measurement
+    // ID). Do not treat that as a recovered value or warn on every page.
+    if (!String(fallbackValue || '').trim()) {
+      continue;
+    }
     if (isPlaceholderValue(firebaseConfig[name as keyof FirebaseConfig])) {
       firebaseConfig[name as keyof FirebaseConfig] = fallbackValue;
       recoveredFields.push(name);
@@ -230,12 +238,26 @@ const validateEnvironmentProjectAlignment = (): void => {
 
 applyTestFirebaseFallback();
 applyDevelopmentFirebaseFallback();
+firebaseConfig.measurementId = withoutRetiredMeasurementId(
+  firebaseConfig.measurementId
+);
 validateEnvironmentProjectAlignment();
 validateFirebaseClientConfig();
 redirectToCanonicalHostedOrigin();
 
+const firebaseAppOptions = (config: FirebaseConfig) => {
+  if (config.measurementId) {
+    return config;
+  }
+  const options: FirebaseConfig = { ...config, measurementId: '' };
+  delete (options as { measurementId?: string }).measurementId;
+  return options;
+};
+
 const app: FirebaseApp =
-  getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+  getApps().length === 0
+    ? initializeApp(firebaseAppOptions(firebaseConfig))
+    : getApps()[0];
 
 // The post-build prerender runs in Node, where getAuth()'s default IndexedDB
 // persistence is unavailable. The client bundle keeps getAuth() unchanged
@@ -266,19 +288,18 @@ const gateApp: FirebaseApp = (() => {
   try {
     return getApp(GATE_APP_NAME);
   } catch {
-    return initializeApp(firebaseConfig, GATE_APP_NAME);
+    return initializeApp(firebaseAppOptions(firebaseConfig), GATE_APP_NAME);
   }
 })();
 const gateAuth: Auth = createAuth(gateApp);
 
 // ─── GA4 event tracking ──────────────────────────────────────────────────────
-// GTM (see index.html) owns GA4 configuration and tags for this property.
-// This is the single channel the app uses to send events — it only ever
-// pushes to the shared dataLayer via gtag(), so GTM's config decides where
-// events go. Do not also call the Firebase Analytics SDK (getAnalytics/
-// logEvent) anywhere: merely initializing it triggers its own independent
-// GA4 config + automatic page_view against the same property, double-firing
-// against everything this function sends through GTM.
+// index.html loads gtag.js and calls gtag('config') for VITE_GA_MEASUREMENT_ID
+// when that ID is set. GTM-5GHJHB5J stays on the page for its own tags, but
+// it must not also configure this measurement ID or every hit is counted
+// twice. This helper only pushes to the shared dataLayer via gtag(). Do not
+// call the Firebase Analytics SDK (getAnalytics/logEvent): initializing it
+// sends its own config and automatic page_view.
 
 /**
  * Log a GA4 event via the GTM/gtag dataLayer. Safe to call unconditionally;

@@ -99,10 +99,13 @@ function AppAnalytics() {
 
     const id = setTimeout(() => {
       if (LEGACY_REDIRECT_PATHS.has(location.pathname)) return;
+      // One page_view per route. index.html configures GA4 with
+      // send_page_view: false so this is not added to an automatic hit.
       analytics.trackEvent('page_view', {
         page_path: location.pathname,
         page_search: location.search,
         page_title: document.title,
+        page_location: window.location.href,
       });
     }, 0);
 

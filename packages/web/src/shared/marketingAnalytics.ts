@@ -1,11 +1,11 @@
 /**
  * Marketing funnel analytics.
  *
- * All events flow through a single channel: window.gtag() → GTM → GA4.
- * GTM owns GA4 configuration/tags for this property, so events are only
- * ever pushed to the shared dataLayer here — never sent directly via the
- * Firebase Analytics SDK, which would double-fire against the same
- * property (see firebaseConfig.trackEvent).
+ * All events flow through window.gtag(). index.html configures GA4 from
+ * VITE_GA_MEASUREMENT_ID. GTM-5GHJHB5J must not configure that same
+ * measurement ID. Events are only pushed to the shared dataLayer here —
+ * never sent via the Firebase Analytics SDK, which would double-fire
+ * against the same property (see firebaseCore.trackEvent).
  * UTM parameters are captured on landing and attached to every event so
  * attribution is available in GA4 reports without extra configuration.
  */

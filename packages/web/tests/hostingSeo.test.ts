@@ -83,6 +83,27 @@ describe('Firebase Hosting SEO', () => {
     }
   });
 
+  it('allows regional Google Analytics collect hosts', () => {
+    for (const file of hostingConfigs) {
+      const csp = readJson(file)
+        .hosting.headers.flatMap(
+          (block: { headers?: Array<{ key: string; value: string }> }) =>
+            block.headers ?? []
+        )
+        .find(
+          (header: { key: string }) => header.key === 'Content-Security-Policy'
+        ).value as string;
+      const connectSrc = csp
+        .split(';')
+        .map((part: string) => part.trim())
+        .find((part: string) => part.startsWith('connect-src'));
+      expect(connectSrc).toContain('https://*.google-analytics.com');
+      expect(connectSrc).toContain('https://*.analytics.google.com');
+      expect(connectSrc).toContain('https://www.google-analytics.com');
+      expect(connectSrc).toContain('https://www.googletagmanager.com');
+    }
+  });
+
   it('ships a static 404 document that is not the homepage', () => {
     const page = readFileSync(
       resolve(repoRoot, 'packages/web/public/404.html'),

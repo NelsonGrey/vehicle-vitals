@@ -19,6 +19,9 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_HOSTED_DEMO_PDF_UPLOADS?: string;
 
   // Analytics / ads
+  // Production web stream is G-EDTWJ77TQ8 (GA4 property 567375846).
+  // Leave unset off production. Never set this to G-32PCGDSNT9.
+  readonly VITE_GA_MEASUREMENT_ID?: string;
   readonly VITE_GTM_ID?: string;
   readonly VITE_ADSENSE_CLIENT?: string;
   readonly VITE_ADSENSE_SLOT?: string;
